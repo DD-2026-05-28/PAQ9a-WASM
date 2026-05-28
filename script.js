@@ -70,7 +70,7 @@ const dropZone = document.getElementById('dropZone');
                 const { archiveBuffer, vfsName, hostOrigin } = e.data;
                 try {
                     self.postMessage({ type: 'status', pct: 15, text: 'Instantiating isolated execution context...' });
-                    importScripts(hostOrigin + '/paq9a.js');
+                    importScripts(hostOrigin + 'paq9a.js');
                     
                     if (typeof createPaq9aModule !== 'function') {
                         throw new Error("createPaq9aModule factory descriptor missing in paq9a.js");
@@ -79,7 +79,7 @@ const dropZone = document.getElementById('dropZone');
                     const wasmModuleInstance = await createPaq9aModule({
                         locateFile: function(path, prefix) {
                             if (path.endsWith('.wasm')) {
-                                return hostOrigin + '/' + path;
+                                return hostOrigin + path;
                             }
                             return prefix + path;
                         },
@@ -148,6 +148,9 @@ const dropZone = document.getElementById('dropZone');
             const arrayBuffer = await targetFileObject.arrayBuffer();
             const vfsName = targetFileObject.name;
 
+            const currentHref = window.location.href;
+            const baseAbsoluteURL = currentHref.substring(0, currentHref.lastIndexOf('/') + 1);
+
             const workerURL = createWorkerBlobURL();
             const worker = new Worker(workerURL);
 
@@ -156,7 +159,7 @@ const dropZone = document.getElementById('dropZone');
             worker.postMessage({
                 archiveBuffer: arrayBuffer,
                 vfsName: vfsName,
-                hostOrigin: window.location.origin
+                hostOrigin: baseAbsoluteURL
             }, [arrayBuffer]);
 
             worker.onmessage = async function(e) {
